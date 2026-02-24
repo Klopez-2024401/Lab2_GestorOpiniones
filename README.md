@@ -84,15 +84,6 @@ POST /auth/forgot-password
 }
 
 ---------------------------------------------------
-5️⃣ Resetear Contraseña
----------------------------------------------------
-POST /auth/reset-password
-{
-  "token": "TOKEN_DEL_EMAIL",
-  "newPassword": "NuevaPassword456"
-}
-
----------------------------------------------------
 👤 PERFIL
 ---------------------------------------------------
 6️⃣ Obtener Mi Perfil
