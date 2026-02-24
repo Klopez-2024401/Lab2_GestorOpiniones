@@ -12,6 +12,42 @@ services:
       - '5435:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - opiniones_network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: opiniones_pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - '5050:80'
+    depends_on:
+      - postgres
+    networks:
+      - opiniones_network
+
+  mongodb:
+    image: mongo:latest
+    container_name: opiniones_mongodb
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: opiniones_db
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - opiniones_network
 
 volumes:
   postgres_data:
+  mongodb_data:
+
+networks:
+  opiniones_network:
+    driver: bridge
