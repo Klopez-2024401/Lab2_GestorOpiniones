@@ -1,113 +1,203 @@
-# Lab2 - Gestor de Opiniones
-
-API REST en Node.js para gestionar opiniones tipo publicaciones y comentarios, con:
-
-- Autenticación y perfil en PostgreSQL (tablas: `users`, `user_profiles`, `user_emails`, `user_password_resets`, `roles`, `user_roles`).
-- Publicaciones y comentarios en MongoDB.
-- Login por correo o username + contraseña.
-- Verificación por correo, recuperación de contraseña con token y envío de emails.
-
-## Stack
-
-- Node.js + Express
-- pnpm
-- PostgreSQL (contenedor con `docker-compose.yml`)
-- MongoDB (sin credenciales)
-- Sequelize (Postgres) + Mongoose (Mongo)
-
-## Preparación
-
-1. Copia `.env.example` a `.env`.
-2. Levanta PostgreSQL:
-
-```bash
-docker compose up -d
-```
-
-3. Asegúrate de tener MongoDB local activo en `mongodb://localhost:27017/opiniones_db`.
-4. Instala dependencias:
-
-```bash
+Lab2 - Gestor de Opiniones
+Descripción
+---------------------------------------------------
+API REST para la gestión de usuarios, publicaciones y comentarios.
+---------------------------------------------------
+Permite:
+---------------------------------------------------
+Registro y autenticación de usuarios
+Verificación de email
+Recuperación y cambio de contraseña
+Crear, editar y eliminar publicaciones
+Comentar publicaciones
+Gestión de perfil de usuario
+---------------------------------------------------
+Tecnologías Utilizadas
+---------------------------------------------------
+Backend: Node.js + Express.js
+Usuarios y autenticación: PostgreSQL + Sequelize
+Publicaciones y comentarios: MongoDB + Mongoose
+Autenticación: JWT
+Gestor de dependencias: pnpm
+Base de datos SQL en contenedor: Docker
+---------------------------------------------------
+Instalación y Ejecución
+1️⃣ Clonar el repositorio
+git clone <url-del-repo>
+cd Lab2_Gestor_de_Opiniones
+2️⃣ Instalar dependencias
 pnpm install
-```
+3️⃣ Levantar PostgreSQL con Docker
+docker compose up -d
+4️⃣ Ejecutar servidor
+pnpm run dev
 
-5. Ejecuta la API:
+---------------------------------------------------
+Base URL
+---------------------------------------------------
+http://localhost:3000/api/v1
+---------------------------------------------------
 
-```bash
-pnpm dev
-```
 
-Base URL: `http://localhost:3000/api/v1`
+---------------------------------------------------
+1️⃣ Registrar Usuario
+---------------------------------------------------
+POST /auth/register
 
-## Funcionalidades implementadas
+Body:
 
-### 1) Auth y perfil (PostgreSQL)
+{
+  "name": "Juan",
+  "surname": "Pérez",
+  "username": "juanperez",
+  "email": "juan@example.com",
+  "password": "Password123",
+  "phone": "12345678"
+}
 
-- Registro de usuario
-- Login por `emailOrUsername`
-- Verificación de email
-- Reenvío de verificación
-- Forgot/reset password con token
-- Obtener perfil autenticado
-- Actualizar perfil (`name`, `surname`, `username`, `phone`, `profilePicture`)
-- Cambiar contraseña exigiendo contraseña actual
+---------------------------------------------------
+2️⃣ Verificar Email
+---------------------------------------------------
+POST /auth/verify-email
+{
+  "token": "TOKEN_DEL_EMAIL"
+}
 
-No existe endpoint para eliminar perfiles.
+---------------------------------------------------
+3️⃣ Login
+---------------------------------------------------
+POST /auth/login
+{
+  "emailOrUsername": "juan@example.com",
+  "password": "Password123"
+}
 
-### 2) Publicaciones (MongoDB)
+Guarda el token como variable en Postman:
+{{authToken}}
 
-- Crear publicación (requiere JWT)
-- Listar publicaciones
-- Obtener publicación por ID
-- Editar solo tu publicación
-- Eliminar solo tu publicación
+---------------------------------------------------
+4️⃣ Recuperar Contraseña
+---------------------------------------------------
+POST /auth/forgot-password
+{
+  "email": "juan@example.com"
+}
 
-Campos:
+---------------------------------------------------
+5️⃣ Resetear Contraseña
+---------------------------------------------------
+POST /auth/reset-password
+{
+  "token": "TOKEN_DEL_EMAIL",
+  "newPassword": "NuevaPassword456"
+}
 
-- `title`
-- `category`
-- `content`
+---------------------------------------------------
+👤 PERFIL
+---------------------------------------------------
+6️⃣ Obtener Mi Perfil
+---------------------------------------------------
+GET /auth/profile
+Authorization: Bearer {{authToken}}
 
-### 3) Comentarios (MongoDB)
+---------------------------------------------------
+7️⃣ Actualizar Perfil
+---------------------------------------------------
+PUT /auth/profile
+Authorization: Bearer {{authToken}}
 
-- Crear comentario en una publicación existente (requiere JWT)
-- Listar comentarios por publicación
-- Editar solo tu comentario
-- Eliminar solo tu comentario
+{
+  "name": "Juan Carlos",
+  "surname": "Pérez García",
+  "username": "juancarlos",
+  "phone": "98765432"
+}
 
-## Endpoints principales
+---------------------------------------------------
+8️⃣ Cambiar Contraseña
+---------------------------------------------------
+PUT /auth/change-password
+Authorization: Bearer {{authToken}}
 
-### Auth
+{
+  "currentPassword": "Password123",
+  "newPassword": "NuevaPassword456"
+}
 
-- `POST /auth/register`
-- `POST /auth/login`
-- `POST /auth/verify-email`
-- `POST /auth/resend-verification`
-- `POST /auth/forgot-password`
-- `POST /auth/reset-password`
-- `GET /auth/profile`
-- `PUT /auth/profile`
-- `PUT /auth/change-password`
+---------------------------------------------------
+📝 PUBLICACIONES (POSTS)
+---------------------------------------------------
+9️⃣ Crear Publicación
+---------------------------------------------------
+POST /posts
+Authorization: Bearer {{authToken}}
 
-### Posts
+{
+  "title": "Mi primer viaje",
+  "category": "Viajes",
+  "content": "Contenido de la publicación..."
+}
 
-- `GET /posts`
-- `GET /posts/:postId`
-- `POST /posts`
-- `PUT /posts/:postId`
-- `DELETE /posts/:postId`
+---------------------------------------------------
+🔟 Ver Todas las Publicaciones
+---------------------------------------------------
+GET /posts
 
-### Comments
+---------------------------------------------------
+1️⃣1️⃣ Ver Publicación por ID
+---------------------------------------------------
+GET /posts/:postId
 
-- `GET /comments/post/:postId`
-- `POST /comments`
-- `PUT /comments/:commentId`
-- `DELETE /comments/:commentId`
+---------------------------------------------------
+1️⃣2️⃣ Editar Publicación
+---------------------------------------------------
+PUT /posts/:postId
+Authorization: Bearer {{authToken}}
 
-## Validaciones incluidas
+{
+  "title": "Nuevo titulo",
+  "category": "QUE CATEGORIA SERA",
+  "content": "Contenido de la publicación..."
+}
 
-- Reglas de longitud/formato en auth, perfil, publicaciones y comentarios.
-- Validación de ObjectId para rutas de Mongo.
-- Control de permisos: solo dueño puede editar/eliminar su publicación/comentario.
-- Rate limiting en endpoints generales y de autenticación.
+---------------------------------------------------
+1️⃣3️⃣ Eliminar Publicación
+---------------------------------------------------
+DELETE /posts/:postId
+Authorization: Bearer {{authToken}}
 
+---------------------------------------------------
+💬 COMENTARIOS
+---------------------------------------------------
+1️⃣4️⃣ Crear Comentario
+---------------------------------------------------
+POST /comments
+Authorization: Bearer {{authToken}}
+
+{
+  "postId": "postId",
+  "content": "Excelente publicación"
+}
+
+---------------------------------------------------
+1️⃣5️⃣ Ver Comentarios de un Post
+---------------------------------------------------
+GET /comments/post/:postId
+
+---------------------------------------------------
+1️⃣6️⃣ Editar Comentario
+---------------------------------------------------
+PUT /comments/:commentId
+Authorization: Bearer {{authToken}}
+{
+  "postId": "postId",
+  "content": "Excelente publicación"
+}
+
+---------------------------------------------------
+1️⃣7️⃣ Eliminar Comentario
+---------------------------------------------------
+DELETE /comments/:commentId
+Authorization: Bearer {{authToken}}
+
+---------------------------------------------------

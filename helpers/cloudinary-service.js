@@ -2,10 +2,8 @@ import { v2 as cloudinary } from 'cloudinary';
 import { config } from '../configs/config.js';
 import fs from 'fs/promises';
 
-// FIX: Bypass SSL (Cloudinary, etc.)
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 
-// Configurar Cloudinary
 cloudinary.config({
   cloud_name: config.cloudinary.cloudName,
   api_key: config.cloudinary.apiKey,
@@ -27,7 +25,6 @@ export const uploadImage = async (filePath, fileName) => {
 
     const result = await cloudinary.uploader.upload(filePath, options);
 
-    // Eliminar archivo local después de subir exitosamente
     try {
       await fs.unlink(filePath);
     } catch {
@@ -75,29 +72,33 @@ export const deleteImage = async (imagePath) => {
 
 export const getFullImageUrl = (imagePath) => {
   if (!imagePath) {
-    return getDefaultAvatarUrl();
+    imagePath = config.cloudinary.defaultAvatarPath;
   }
 
   const baseUrl = config.cloudinary.baseUrl;
   const folder = config.cloudinary.folder;
 
-  const pathToUse = !imagePath
-    ? config.cloudinary.defaultAvatarPath
-    : imagePath.includes('/')
-      ? imagePath
-      : `${folder}/${imagePath}`;
+  const pathToUse = imagePath.includes('/')
+    ? imagePath
+    : `${folder}/${imagePath}`;
 
   return `${baseUrl}${pathToUse}`;
 };
 
 export const getDefaultAvatarUrl = () => {
   const defaultPath = config.cloudinary.defaultAvatarPath;
-  return getFullImageUrl(defaultPath);
+  const baseUrl = config.cloudinary.baseUrl;
+  const folder = config.cloudinary.folder;
+  
+  const pathToUse = defaultPath.includes('/')
+    ? defaultPath
+    : `${folder}/${defaultPath}`;
+
+  return `${baseUrl}${pathToUse}`;
 };
 
 export const getDefaultAvatarPath = () => {
   const defaultPath = config.cloudinary.defaultAvatarPath;
-  // If dotenv didn't expand nested vars, build from env pieces
   if (defaultPath && defaultPath.includes('${')) {
     const folder = process.env.CLOUDINARY_FOLDER;
     const filename = process.env.CLOUDINARY_DEFAULT_AVATAR_FILENAME;
