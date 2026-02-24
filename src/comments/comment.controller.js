@@ -5,15 +5,15 @@ import { asyncHandler } from '../../middlewares/server-genericError-handler.js';
 export const createComment = asyncHandler(async (req, res) => {
   const { postId, content } = req.body;
 
-  const post = await Post.findById(postId);
-  if (!post) {
+  const foundPost = await Post.findById(postId);
+  if (!foundPost) {
     return res.status(404).json({
       success: false,
-      message: 'No se puede comentar: publicación no encontrada',
+      message: 'No es posible comentar: la publicación no existe en el sistema',
     });
   }
 
-  const comment = await Comment.create({
+  const newComment = await Comment.create({
     postId,
     content,
     authorId: req.userId,
@@ -22,8 +22,8 @@ export const createComment = asyncHandler(async (req, res) => {
 
   return res.status(201).json({
     success: true,
-    message: 'Comentario creado exitosamente',
-    data: comment,
+    message: 'Tu comentario se ha agregado exitosamente',
+    data: newComment,
   });
 });
 
@@ -39,53 +39,53 @@ export const getCommentsByPost = asyncHandler(async (req, res) => {
 });
 
 export const updateComment = asyncHandler(async (req, res) => {
-  const comment = await Comment.findById(req.params.commentId);
+  const foundComment = await Comment.findById(req.params.commentId);
 
-  if (!comment) {
+  if (!foundComment) {
     return res.status(404).json({
       success: false,
-      message: 'Comentario no encontrado',
+      message: 'El comentario solicitado no existe',
     });
   }
 
-  if (comment.authorId !== req.userId) {
+  if (foundComment.authorId !== req.userId) {
     return res.status(403).json({
       success: false,
-      message: 'No puedes editar comentarios de otros usuarios',
+      message: 'No tienes autorización para modificar comentarios de otros usuarios',
     });
   }
 
-  comment.content = req.body.content;
-  await comment.save();
+  foundComment.content = req.body.content;
+  await foundComment.save();
 
   return res.status(200).json({
     success: true,
-    message: 'Comentario actualizado exitosamente',
-    data: comment,
+    message: 'El comentario ha sido modificado satisfactoriamente',
+    data: foundComment,
   });
 });
 
 export const deleteComment = asyncHandler(async (req, res) => {
-  const comment = await Comment.findById(req.params.commentId);
+  const foundComment = await Comment.findById(req.params.commentId);
 
-  if (!comment) {
+  if (!foundComment) {
     return res.status(404).json({
       success: false,
-      message: 'Comentario no encontrado',
+      message: 'No se encontró el comentario a eliminar',
     });
   }
 
-  if (comment.authorId !== req.userId) {
+  if (foundComment.authorId !== req.userId) {
     return res.status(403).json({
       success: false,
-      message: 'No puedes eliminar comentarios de otros usuarios',
+      message: 'No tienes permisos para borrar comentarios de otros usuarios',
     });
   }
 
-  await comment.deleteOne();
+  await foundComment.deleteOne();
 
   return res.status(200).json({
     success: true,
-    message: 'Comentario eliminado exitosamente',
+    message: 'El comentario se ha eliminado de forma correcta',
   });
 });

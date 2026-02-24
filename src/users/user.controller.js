@@ -23,30 +23,30 @@ export const updateUserRole = [
   validateJWT,
   asyncHandler(async (req, res) => {
     if (!(await ensureAdmin(req))) {
-      return res.status(403).json({ success: false, message: 'Forbidden' });
+      return res.status(403).json({ success: false, message: 'Acceso denegado a esta operación' });
     }
 
     const { userId } = req.params;
     const { roleName } = req.body || {};
 
-    const normalized = (roleName || '').trim().toUpperCase();
-    if (!ALLOWED_ROLES.includes(normalized)) {
+    const normalizedRole = (roleName || '').trim().toUpperCase();
+    if (!ALLOWED_ROLES.includes(normalizedRole)) {
       return res.status(400).json({
         success: false,
-        message: 'Role not allowed. Use ADMIN_ROLE or USER_ROLE',
+        message: 'El rol especificado no es válido. Use ADMIN_ROLE o USER_ROLE',
       });
     }
 
-    const user = await findUserById(userId);
-    if (!user) {
+    const targetUser = await findUserById(userId);
+    if (!targetUser) {
       return res
         .status(404)
-        .json({ success: false, message: 'User not found' });
+        .json({ success: false, message: 'El usuario a asignar no fue encontrado' });
     }
 
     const { updatedUser } = await setUserSingleRole(
-      user,
-      normalized,
+      targetUser,
+      normalizedRole,
       sequelize
     );
 
@@ -67,20 +67,20 @@ export const getUsersByRole = [
   validateJWT,
   asyncHandler(async (req, res) => {
     if (!(await ensureAdmin(req))) {
-      return res.status(403).json({ success: false, message: 'Forbidden' });
+      return res.status(403).json({ success: false, message: 'Acceso denegado a esta operación' });
     }
 
     const { roleName } = req.params;
-    const normalized = (roleName || '').trim().toUpperCase();
-    if (!ALLOWED_ROLES.includes(normalized)) {
+    const normalizedRole = (roleName || '').trim().toUpperCase();
+    if (!ALLOWED_ROLES.includes(normalizedRole)) {
       return res.status(400).json({
         success: false,
-        message: 'Role not allowed. Use ADMIN_ROLE or USER_ROLE',
+        message: 'El rol especificado no es válido. Use ADMIN_ROLE o USER_ROLE',
       });
     }
 
-    const users = await repoGetUsersByRole(normalized);
-    const payload = users.map(buildUserResponse);
+    const userList = await repoGetUsersByRole(normalizedRole);
+    const payload = userList.map(buildUserResponse);
     return res.status(200).json(payload);
   }),
 ];

@@ -6,62 +6,62 @@ import { findUserById } from '../helpers/user-db.js';
  */
 export const validateJWT = async (req, res, next) => {
   try {
-    let token =
+    const authToken =
       req.header('x-token') ||
       req.header('authorization') ||
       req.body.token ||
       req.query.token;
 
-    if (!token) {
+    if (!authToken) {
       return res.status(401).json({
         success: false,
-        message: 'No hay token en la petición',
+        message: 'Se requiere autenticación. Token no proporcionado.',
       });
     }
 
-    // Limpiar el token si viene con Bearer
-    token = token.replace(/^Bearer\s+/, '');
+    // Procesar token removiendo Bearer si aplica
+    const cleanToken = authToken.replace(/^Bearer\s+/, '');
 
-    // Verificar el token
-    const decoded = await verifyJWT(token);
+    // Validar integridad del token
+    const decodedToken = await verifyJWT(cleanToken);
 
-    // Buscar el usuario por ID (decoded.sub es string)
-    const user = await findUserById(decoded.sub);
+    // Localizar usuario vinculado al token (decoded.sub es string)
+    const foundUser = await findUserById(decodedToken.sub);
 
-    if (!user) {
+    if (!foundUser) {
       return res.status(401).json({
         success: false,
-        message: 'Token no válido - Usuario no existe',
+        message: 'La acreditación proporcionada no se puede validar.',
       });
     }
 
     // Verificar si el usuario está activo
-    if (!user.Status) {
+    if (!foundUser.Status) {
       return res.status(423).json({
         success: false,
-        message: 'Cuenta desactivada. Contacta al administrador.',
+        message: 'Tu cuenta se encuentra inhabilitada temporalmente. Contacta a soporte.',
       });
     }
 
-    // Agregar el usuario al request
-    req.user = user;
-    req.userId = user.Id.toString();
+    // Adjuntar datos del usuario a la solicitud
+    req.user = foundUser;
+    req.userId = foundUser.Id.toString();
 
     next();
   } catch (error) {
     console.error('Error validating JWT:', error);
 
-    let message = 'Error al verificar el token';
+    let errorMessage = 'La validación de acreditación falló';
 
     if (error.name === 'TokenExpiredError') {
-      message = 'Token expirado';
+      errorMessage = 'Su sesión ha caducado. Por favor, inicie sesión nuevamente.';
     } else if (error.name === 'JsonWebTokenError') {
-      message = 'Token inválido';
+      errorMessage = 'La acreditación suministrada es inválida.';
     }
 
     return res.status(401).json({
       success: false,
-      message,
+      message: errorMessage,
       error: process.env.NODE_ENV === 'development' ? error.message : undefined,
     });
   }

@@ -141,7 +141,7 @@ export const registerUserHelper = async (userData) => {
       success: true,
       user: buildUserResponse(newUser),
       message:
-        'Usuario registrado exitosamente. Por favor, verifica tu email para activar la cuenta.',
+        'Se ha completado el registro correctamente. Revisa tu correo para confirmar la cuenta.',
       emailVerificationRequired: true,
     };
   } catch (error) {
@@ -152,32 +152,30 @@ export const registerUserHelper = async (userData) => {
 
 export const loginUserHelper = async (emailOrUsername, password) => {
   try {
-    // Validation is now handled by express-validator middleware in routes
-
-    // Buscar usuario por email o username
+    // Búsqueda de usuario por email o username
     const user = await findUserByEmailOrUsername(emailOrUsername);
 
     if (!user) {
-      throw new Error('Credenciales inválidas');
+      throw new Error('Las credenciales proporcionadas no son válidas');
     }
 
     // Verificar contraseña
     const isValidPassword = await verifyPassword(user.Password, password);
 
     if (!isValidPassword) {
-      throw new Error('Credenciales inválidas');
+      throw new Error('Las credenciales proporcionadas no son válidas');
     }
 
-    // Verificar si el email está verificado
+    // Validación de correo verificado
     if (!user.UserEmail || !user.UserEmail.EmailVerified) {
       throw new Error(
-        'Debes verificar tu email antes de iniciar sesión. Revisa tu bandeja de entrada o reenvía el email de verificación.'
+        'Necesitas confirmar tu correo antes de acceder. Revisa tu bandeja de entrada.'
       );
     }
 
-    // Verificar si el usuario está activo
+    // Validación de estado de usuario
     if (!user.Status) {
-      throw new Error('Tu cuenta está desactivada. Contacta al administrador.');
+      throw new Error('Tu cuenta se encuentra bloqueada. Comunícate con soporte.');
     }
 
     // Generate JWT with role claim
@@ -200,7 +198,7 @@ export const loginUserHelper = async (emailOrUsername, password) => {
     // AuthResponseDto equivalent structure
     return {
       success: true,
-      message: 'Login exitoso',
+      message: 'Ha iniciado sesión satisfactoriamente',
       token,
       userDetails,
       expiresAt,
@@ -215,13 +213,13 @@ export const verifyEmailHelper = async (token) => {
   try {
     // Verify simple token format (not JWT anymore, matching .NET)
     if (!token || typeof token !== 'string' || token.length < 40) {
-      throw new Error('Token inválido para verificación de email');
+      throw new Error('El token de verificación no tiene un formato válido');
     }
 
     // Find user by verification token (like .NET does)
     const user = await findUserByEmailVerificationToken(token);
     if (!user) {
-      throw new Error('Usuario no encontrado o token inválido');
+      throw new Error('No se encontró usuario o el token no es válido');
     }
 
     // Verificar que el token no haya expirado (ya se verifica en jwt.verify, pero por seguridad)
@@ -231,7 +229,7 @@ export const verifyEmailHelper = async (token) => {
     }
 
     if (userEmail.EmailVerified) {
-      throw new Error('El email ya ha sido verificado');
+      throw new Error('Este correo ya ha sido confirmado anteriormente');
     }
 
     // Marcar el email como verificado
@@ -250,7 +248,7 @@ export const verifyEmailHelper = async (token) => {
     // EmailResponseDto equivalent structure
     return {
       success: true,
-      message: 'Email verificado exitosamente. Ya puedes iniciar sesión.',
+      message: 'Tu correo ha sido confirmado. Ahora puedes iniciar sesión.',
       data: {
         email: user.Email,
         verified: true,
@@ -260,9 +258,9 @@ export const verifyEmailHelper = async (token) => {
     console.error('Error verificando email:', error);
 
     if (error.name === 'JsonWebTokenError') {
-      throw new Error('Token de verificación inválido');
+      throw new Error('El token de verificación no es válido');
     } else if (error.name === 'TokenExpiredError') {
-      throw new Error('Token de verificación expirado');
+      throw new Error('El token de verificación ha expirado');
     }
 
     throw error;
@@ -277,7 +275,7 @@ export const resendVerificationEmailHelper = async (email) => {
       // EmailResponseDto equivalent structure
       return {
         success: false,
-        message: 'Usuario no encontrado',
+        message: 'No se encontró usuario con ese correo',
         data: { email, sent: false },
       };
     }
@@ -287,7 +285,7 @@ export const resendVerificationEmailHelper = async (email) => {
       // EmailResponseDto equivalent structure
       return {
         success: false,
-        message: 'El email ya ha sido verificado',
+        message: 'Este correo ya está confirmado en el sistema',
         data: { email: user.Email, verified: true },
       };
     }
@@ -305,7 +303,7 @@ export const resendVerificationEmailHelper = async (email) => {
       // EmailResponseDto equivalent structure
       return {
         success: true,
-        message: 'Email de verificación enviado exitosamente',
+        message: 'Se ha enviado un nuevo correo de confirmación',
         data: { email: user.Email, sent: true },
       };
     } catch (emailError) {
@@ -314,7 +312,7 @@ export const resendVerificationEmailHelper = async (email) => {
       return {
         success: false,
         message:
-          'Error al enviar el email de verificación. Por favor, intenta nuevamente más tarde.',
+          'No pudimos enviar el correo. Intenta de nuevo más tarde.',
         data: { email: user.Email, sent: false },
       };
     }
@@ -337,7 +335,7 @@ export const forgotPasswordHelper = async (email) => {
       // EmailResponseDto equivalent structure
       return {
         success: true,
-        message: 'Si el email existe, se ha enviado un enlace de recuperación',
+        message: 'Si la cuenta existe, se enviará instrucciones de recuperación',
         data: { email, initiated: true },
       };
     }
@@ -364,7 +362,7 @@ export const forgotPasswordHelper = async (email) => {
     // EmailResponseDto equivalent structure
     return {
       success: true,
-      message: 'Si el email existe, se ha enviado un enlace de recuperación',
+      message: 'Si la cuenta existe, se enviará instrucciones de recuperación',
       data: { email, initiated: true },
     };
   } catch (error) {
@@ -373,7 +371,7 @@ export const forgotPasswordHelper = async (email) => {
     // EmailResponseDto equivalent structure
     return {
       success: true,
-      message: 'Si el email existe, se ha enviado un enlace de recuperación',
+      message: 'Si la cuenta existe, se enviará instrucciones de recuperación',
       data: { email, initiated: true },
     };
   }
@@ -383,19 +381,19 @@ export const resetPasswordHelper = async (token, newPassword) => {
   try {
     // Verify simple token format (not JWT anymore, matching .NET)
     if (!token || typeof token !== 'string' || token.length < 40) {
-      throw new Error('Token inválido para reset de contraseña');
+      throw new Error('El token de recuperación no tiene un formato válido');
     }
 
     // Find user by password reset token (like .NET does)
     const user = await findUserByPasswordResetToken(token);
     if (!user) {
-      throw new Error('Usuario no encontrado o token inválido');
+      throw new Error('No se encontró usuario o el token no es válido');
     }
 
     // Verificar que el token no haya expirado (ya se verifica en jwt.verify, pero por seguridad)
     const userPasswordReset = user.UserPasswordReset;
     if (!userPasswordReset || !userPasswordReset.PasswordResetToken) {
-      throw new Error('Token de reset inválido o ya utilizado');
+      throw new Error('El token de recuperación no es válido o ya fue utilizado');
     }
 
     // Hash de la nueva contraseña
@@ -422,16 +420,16 @@ export const resetPasswordHelper = async (token, newPassword) => {
     // EmailResponseDto equivalent structure
     return {
       success: true,
-      message: 'Contraseña actualizada exitosamente',
+      message: 'Tu contraseña ha sido restablecida de forma correcta',
       data: { email: user.Email, reset: true },
     };
   } catch (error) {
     console.error('Error en resetPasswordHelper:', error);
 
     if (error.name === 'JsonWebTokenError') {
-      throw new Error('Token de reset inválido');
+      throw new Error('El token de recuperación no es válido');
     } else if (error.name === 'TokenExpiredError') {
-      throw new Error('Token de reset expirado');
+      throw new Error('El token de recuperación ha expirado');
     }
 
     throw error;
