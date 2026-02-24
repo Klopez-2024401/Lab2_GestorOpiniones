@@ -200,3 +200,4 @@ Authorization: Bearer {{authToken}}
 DELETE /comments/:commentId
 Authorization: Bearer {{authToken}}
 
+---------------------------------------------------
