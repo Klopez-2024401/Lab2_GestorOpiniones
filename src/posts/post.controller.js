@@ -5,7 +5,7 @@ import { asyncHandler } from '../../middlewares/server-genericError-handler.js';
 export const createPost = asyncHandler(async (req, res) => {
   const { title, category, content } = req.body;
 
-  const newPost = await Post.create({
+  const post = await Post.create({
     title,
     category,
     content,
@@ -15,8 +15,8 @@ export const createPost = asyncHandler(async (req, res) => {
 
   return res.status(201).json({
     success: true,
-    message: 'La publicación se ha creado correctamente',
-    data: newPost,
+    message: 'Publicación creada exitosamente',
+    data: post,
   });
 });
 
@@ -30,81 +30,81 @@ export const getPosts = asyncHandler(async (req, res) => {
 });
 
 export const getPostById = asyncHandler(async (req, res) => {
-  const obtainedPost = await Post.findById(req.params.postId);
+  const post = await Post.findById(req.params.postId);
 
-  if (!obtainedPost) {
+  if (!post) {
     return res.status(404).json({
       success: false,
-      message: 'La publicación solicitada no se encontró en el sistema',
+      message: 'Publicación no encontrada',
     });
   }
 
   return res.status(200).json({
     success: true,
-    data: obtainedPost,
+    data: post,
   });
 });
 
 export const updatePost = asyncHandler(async (req, res) => {
-  const targetPost = await Post.findById(req.params.postId);
+  const post = await Post.findById(req.params.postId);
 
-  if (!targetPost) {
+  if (!post) {
     return res.status(404).json({
       success: false,
-      message: 'La publicación a modificar no se encontró',
+      message: 'Publicación no encontrada',
     });
   }
 
-  if (targetPost.authorId !== req.userId) {
+  if (post.authorId !== req.userId) {
     return res.status(403).json({
       success: false,
-      message: 'No tienes permisos para modificar esta publicación de otro usuario',
+      message: 'No puedes editar publicaciones de otros usuarios',
     });
   }
 
   const { title, category, content } = req.body;
 
   if (typeof title === 'string') {
-    targetPost.title = title;
+    post.title = title;
   }
   if (typeof category === 'string') {
-    targetPost.category = category;
+    post.category = category;
   }
   if (typeof content === 'string') {
-    targetPost.content = content;
+    post.content = content;
   }
 
-  await targetPost.save();
+  await post.save();
 
   return res.status(200).json({
     success: true,
-    message: 'Se ha actualizado la publicación correctamente',
-    data: targetPost,
+    message: 'Publicación actualizada exitosamente',
+    data: post,
   });
 });
 
 export const deletePost = asyncHandler(async (req, res) => {
-  const targetPost = await Post.findById(req.params.postId);
+  const post = await Post.findById(req.params.postId);
 
-  if (!targetPost) {
+  if (!post) {
     return res.status(404).json({
       success: false,
-      message: 'No se encontró la publicación para eliminar',
+      message: 'Publicación no encontrada',
     });
   }
 
-  if (targetPost.authorId !== req.userId) {
+  if (post.authorId !== req.userId) {
     return res.status(403).json({
       success: false,
-      message: 'No tienes permisos para eliminar la publicación de otro usuario',
+      message: 'No puedes eliminar publicaciones de otros usuarios',
     });
   }
 
-  await Comment.deleteMany({ postId: targetPost._id });
-  await targetPost.deleteOne();
+  await Comment.deleteMany({ postId: post._id });
+  await post.deleteOne();
 
   return res.status(200).json({
     success: true,
-    message: 'La publicación ha sido eliminada correctamente',
+    message: 'Publicación eliminada exitosamente',
   });
 });

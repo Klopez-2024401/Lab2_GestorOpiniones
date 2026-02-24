@@ -8,27 +8,27 @@ import {
 import { verifyPassword, hashPassword } from '../utils/password-utils.js';
 
 export const getUserProfileHelper = async (userId) => {
-  const foundUser = await findUserById(userId);
-  if (!foundUser) {
-    const err = new Error('No se encontró el usuario solicitado');
+  const user = await findUserById(userId);
+  if (!user) {
+    const err = new Error('Usuario no encontrado');
     err.status = 404;
     throw err;
   }
-  return buildUserResponse(foundUser);
+  return buildUserResponse(user);
 };
 
 export const updateUserProfileHelper = async (userId, updateData) => {
-  const foundUser = await findUserById(userId);
-  if (!foundUser) {
-    const err = new Error('No se encontró el usuario a actualizar');
+  const currentUser = await findUserById(userId);
+  if (!currentUser) {
+    const err = new Error('Usuario no encontrado');
     err.status = 404;
     throw err;
   }
 
   if (updateData.username) {
-    const existingUser = await findUserByUsername(updateData.username);
-    if (existingUser && existingUser.Id !== userId) {
-      const err = new Error('Este nombre de usuario ya está registrado');
+    const foundByUsername = await findUserByUsername(updateData.username);
+    if (foundByUsername && foundByUsername.Id !== userId) {
+      const err = new Error('El nombre de usuario ya está en uso');
       err.status = 409;
       throw err;
     }
@@ -43,20 +43,20 @@ export const changePasswordHelper = async (
   currentPassword,
   newPassword
 ) => {
-  const foundUser = await findUserById(userId);
-  if (!foundUser) {
-    const err = new Error('No se encontró el usuario para cambiar contraseña');
+  const currentUser = await findUserById(userId);
+  if (!currentUser) {
+    const err = new Error('Usuario no encontrado');
     err.status = 404;
     throw err;
   }
 
   const isCurrentPasswordValid = await verifyPassword(
-    foundUser.Password,
+    currentUser.Password,
     currentPassword
   );
 
   if (!isCurrentPasswordValid) {
-    const err = new Error('La contraseña actual ingresada es incorrecta');
+    const err = new Error('La contraseña actual es incorrecta');
     err.status = 401;
     throw err;
   }
@@ -66,6 +66,6 @@ export const changePasswordHelper = async (
 
   return {
     success: true,
-    message: 'Tu contraseña ha sido actualizada de forma correcta',
+    message: 'Contraseña actualizada correctamente',
   };
 };

@@ -14,7 +14,7 @@ export const errorHandler = (err, req, res, _next) => {
   if (err.name === 'ValidationError') {
     return res.status(400).json({
       success: false,
-      message: 'Los datos enviados no cumplen con los requerimientos',
+      message: 'Error de validación',
       errorCode,
       traceId,
       timestamp,
@@ -25,7 +25,7 @@ export const errorHandler = (err, req, res, _next) => {
   if (err.name === 'CastError') {
     return res.status(400).json({
       success: false,
-      message: 'El identificador proporcionado no es válido',
+      message: 'ID inválido',
       errorCode,
       traceId,
       timestamp,
@@ -38,7 +38,7 @@ export const errorHandler = (err, req, res, _next) => {
     const value = err.keyValue[field];
     return res.status(400).json({
       success: false,
-      message: `El valor para ${field} '${value}' ya está siendo utilizado`,
+      message: `El ${field} '${value}' ya está en uso`,
       errorCode,
       traceId,
       timestamp,
@@ -49,7 +49,7 @@ export const errorHandler = (err, req, res, _next) => {
   if (err.name === 'JsonWebTokenError') {
     return res.status(401).json({
       success: false,
-      message: 'La acreditación suministrada no es válida',
+      message: 'Token inválido',
       errorCode,
       traceId,
       timestamp,
@@ -59,7 +59,7 @@ export const errorHandler = (err, req, res, _next) => {
   if (err.name === 'TokenExpiredError') {
     return res.status(401).json({
       success: false,
-      message: 'Su sesión ha caducado. Por favor, inicie sesión nuevamente.',
+      message: 'Token expirado',
       errorCode,
       traceId,
       timestamp,
@@ -70,7 +70,7 @@ export const errorHandler = (err, req, res, _next) => {
   if (err.code === 'LIMIT_FILE_SIZE') {
     return res.status(400).json({
       success: false,
-      message: 'El archivo enviado es demasiado grande',
+      message: 'El archivo es demasiado grande',
       errorCode,
       traceId,
       timestamp,
@@ -81,7 +81,7 @@ export const errorHandler = (err, req, res, _next) => {
   if (err.name === 'MongoNetworkError') {
     return res.status(503).json({
       success: false,
-      message: 'Actualmente no es posible acceder a la base de datos',
+      message: 'Error de conexión a la base de datos',
       errorCode,
       traceId,
       timestamp,
@@ -92,7 +92,7 @@ export const errorHandler = (err, req, res, _next) => {
   if (err.status) {
     return res.status(err.status).json({
       success: false,
-      message: err.message || 'Ocurrió un problema en el servidor',
+      message: err.message || 'Error del servidor',
       errorCode: err.errorCode || null,
       traceId,
       timestamp,
@@ -102,7 +102,7 @@ export const errorHandler = (err, req, res, _next) => {
   // Error genérico del servidor
   return res.status(500).json({
     success: false,
-    message: 'Ha ocurrido un error inesperado en el servidor',
+    message: 'Error interno del servidor',
     errorCode,
     traceId,
     timestamp,
@@ -117,7 +117,7 @@ export const notFound = (req, res) => {
   const timestamp = new Date().toISOString();
   res.status(404).json({
     success: false,
-    message: `La ruta ${req.originalUrl} no existe en el sistema`,
+    message: `Ruta ${req.originalUrl} no encontrada`,
     errorCode: null,
     traceId,
     timestamp,

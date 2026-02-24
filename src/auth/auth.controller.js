@@ -15,16 +15,15 @@ import { asyncHandler } from '../../middlewares/server-genericError-handler.js';
 
 export const register = asyncHandler(async (req, res) => {
   try {
-    // Procesar imagen de perfil si fue proporcionada
-    const profileData = req.file ? req.file.path : null;
+    // Agregar la imagen de perfil si fue subida
     const userData = {
       ...req.body,
-      profilePicture: profileData,
+      profilePicture: req.file ? req.file.path : null,
     };
 
-    const registrationResult = await registerUserHelper(userData);
+    const result = await registerUserHelper(userData);
 
-    res.status(201).json(registrationResult);
+    res.status(201).json(result);
   } catch (error) {
     console.error('Error in register controller:', error);
 
@@ -34,12 +33,12 @@ export const register = asyncHandler(async (req, res) => {
       error.message.includes('ya está en uso') ||
       error.message.includes('Ya existe un usuario')
     ) {
-      statusCode = 409; // Conflicto
+      statusCode = 409; // Conflict
     }
 
     res.status(statusCode).json({
       success: false,
-      message: error.message || 'Hubo un problema durante el registro',
+      message: error.message || 'Error en el registro',
       error: error.message,
     });
   }
@@ -48,9 +47,9 @@ export const register = asyncHandler(async (req, res) => {
 export const login = asyncHandler(async (req, res) => {
   try {
     const { emailOrUsername, password } = req.body;
-    const authResult = await loginUserHelper(emailOrUsername, password);
+    const result = await loginUserHelper(emailOrUsername, password);
 
-    res.status(200).json(authResult);
+    res.status(200).json(result);
   } catch (error) {
     console.error('Error in login controller:', error);
 
@@ -59,12 +58,12 @@ export const login = asyncHandler(async (req, res) => {
       error.message.includes('bloqueada') ||
       error.message.includes('desactivada')
     ) {
-      statusCode = 423; // Cuenta bloqueada
+      statusCode = 423; // Locked
     }
 
     res.status(statusCode).json({
       success: false,
-      message: error.message || 'No fue posible autenticar al usuario',
+      message: error.message || 'Error en el login',
       error: error.message,
     });
   }
@@ -73,9 +72,9 @@ export const login = asyncHandler(async (req, res) => {
 export const verifyEmail = asyncHandler(async (req, res) => {
   try {
     const { token } = req.body;
-    const verificationResult = await verifyEmailHelper(token);
+    const result = await verifyEmailHelper(token);
 
-    res.status(200).json(verificationResult);
+    res.status(200).json(result);
   } catch (error) {
     console.error('Error in verifyEmail controller:', error);
 
@@ -91,7 +90,7 @@ export const verifyEmail = asyncHandler(async (req, res) => {
 
     res.status(statusCode).json({
       success: false,
-      message: error.message || 'No fue posible verificar el correo',
+      message: error.message || 'Error en la verificación',
       error: error.message,
     });
   }
@@ -152,9 +151,9 @@ export const forgotPassword = asyncHandler(async (req, res) => {
 export const resetPassword = asyncHandler(async (req, res) => {
   try {
     const { token, newPassword } = req.body;
-    const resetResult = await resetPasswordHelper(token, newPassword);
+    const result = await resetPasswordHelper(token, newPassword);
 
-    res.status(200).json(resetResult);
+    res.status(200).json(result);
   } catch (error) {
     console.error('Error in resetPassword controller:', error);
 
@@ -170,7 +169,7 @@ export const resetPassword = asyncHandler(async (req, res) => {
 
     res.status(statusCode).json({
       success: false,
-      message: error.message || 'Ha ocurrido un error al restablecer la contraseña',
+      message: error.message || 'Error al resetear contraseña',
       error: error.message,
     });
   }
@@ -178,13 +177,13 @@ export const resetPassword = asyncHandler(async (req, res) => {
 
 export const getProfile = asyncHandler(async (req, res) => {
   const userId = req.userId; // Viene del middleware validateJWT
-  const userProfileData = await getUserProfileHelper(userId);
+  const user = await getUserProfileHelper(userId);
 
-  // Respuesta con estructura estandarizada
+  // Respuesta estandarizada con envelope
   return res.status(200).json({
     success: true,
-    message: 'Se ha obtenido el perfil correctamente',
-    data: userProfileData,
+    message: 'Perfil obtenido exitosamente',
+    data: user,
   });
 });
 
@@ -194,34 +193,34 @@ export const getProfileById = asyncHandler(async (req, res) => {
   if (!userId) {
     return res.status(400).json({
       success: false,
-      message: 'El parámetro userId es requerido en la solicitud',
+      message: 'El userId es requerido',
     });
   }
 
-  const userProfileData = await getUserProfileHelper(userId);
+  const user = await getUserProfileHelper(userId);
 
   // Respuesta estandarizada con envelope
   return res.status(200).json({
     success: true,
-    message: 'Se ha obtenido el perfil correctamente',
-    data: userProfileData,
+    message: 'Perfil obtenido exitosamente',
+    data: user,
   });
 });
 
 export const updateProfile = asyncHandler(async (req, res) => {
   const userId = req.userId;
 
-  const profileUpdateData = {
+  const updateData = {
     ...req.body,
     profilePicture: req.file ? req.file.path : undefined,
   };
 
-  const updatedUserProfile = await updateUserProfileHelper(userId, profileUpdateData);
+  const user = await updateUserProfileHelper(userId, updateData);
 
   return res.status(200).json({
     success: true,
-    message: 'El perfil ha sido actualizado correctamente',
-    data: updatedUserProfile,
+    message: 'Perfil actualizado exitosamente',
+    data: user,
   });
 });
 
@@ -229,7 +228,7 @@ export const changePassword = asyncHandler(async (req, res) => {
   const userId = req.userId;
   const { currentPassword, newPassword } = req.body;
 
-  const changeResult = await changePasswordHelper(userId, currentPassword, newPassword);
+  const result = await changePasswordHelper(userId, currentPassword, newPassword);
 
-  return res.status(200).json(changeResult);
+  return res.status(200).json(result);
 });
