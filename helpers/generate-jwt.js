@@ -14,9 +14,15 @@ export const generateJWT = (userId, extraClaims = {}, options = {}) => {
 
     const signOptions = {
       expiresIn: options.expiresIn || config.jwt.expiresIn,
-      issuer: config.jwt.issuer,
-      audience: config.jwt.audience,
     };
+
+    // Only include issuer and audience if they are configured
+    if (config.jwt.issuer) {
+      signOptions.issuer = config.jwt.issuer;
+    }
+    if (config.jwt.audience) {
+      signOptions.audience = config.jwt.audience;
+    }
 
     jwt.sign(payload, config.jwt.secret, signOptions, (err, token) => {
       if (err) {

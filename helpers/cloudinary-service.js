@@ -75,24 +75,29 @@ export const deleteImage = async (imagePath) => {
 
 export const getFullImageUrl = (imagePath) => {
   if (!imagePath) {
-    return getDefaultAvatarUrl();
+    imagePath = config.cloudinary.defaultAvatarPath;
   }
 
   const baseUrl = config.cloudinary.baseUrl;
   const folder = config.cloudinary.folder;
 
-  const pathToUse = !imagePath
-    ? config.cloudinary.defaultAvatarPath
-    : imagePath.includes('/')
-      ? imagePath
-      : `${folder}/${imagePath}`;
+  const pathToUse = imagePath.includes('/')
+    ? imagePath
+    : `${folder}/${imagePath}`;
 
   return `${baseUrl}${pathToUse}`;
 };
 
 export const getDefaultAvatarUrl = () => {
   const defaultPath = config.cloudinary.defaultAvatarPath;
-  return getFullImageUrl(defaultPath);
+  const baseUrl = config.cloudinary.baseUrl;
+  const folder = config.cloudinary.folder;
+  
+  const pathToUse = defaultPath.includes('/')
+    ? defaultPath
+    : `${folder}/${defaultPath}`;
+
+  return `${baseUrl}${pathToUse}`;
 };
 
 export const getDefaultAvatarPath = () => {

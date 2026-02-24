@@ -11,6 +11,10 @@ import {
   updateUserProfileHelper,
   changePasswordHelper,
 } from '../../helpers/profile-operations.js';
+import {
+  getVerificationTokenByEmail,
+  getPasswordResetTokenByEmail,
+} from '../../helpers/user-db.js';
 import { asyncHandler } from '../../middlewares/server-genericError-handler.js';
 
 export const register = asyncHandler(async (req, res) => {
@@ -231,4 +235,85 @@ export const changePassword = asyncHandler(async (req, res) => {
   const result = await changePasswordHelper(userId, currentPassword, newPassword);
 
   return res.status(200).json(result);
+});
+
+/**
+ * Endpoint de desarrollo: Devuelve el token de verificación de email
+ * Útil cuando SMTP no está configurado correctamente
+ */
+export const getVerificationToken = asyncHandler(async (req, res) => {
+  if (process.env.NODE_ENV !== 'development') {
+    return res.status(403).json({
+      success: false,
+      message: 'Este endpoint solo está disponible en desarrollo',
+    });
+  }
+
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email es requerido',
+      });
+    }
+
+    const tokenData = await getVerificationTokenByEmail(email);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Token de verificación obtenido',
+      token: tokenData.token,
+      expiry: tokenData.expiry,
+      isVerified: tokenData.verified,
+    });
+  } catch (error) {
+    console.error('Error obteniendo token de verificación:', error);
+
+    return res.status(404).json({
+      success: false,
+      message: error.message || 'Error obteniendo token',
+    });
+  }
+});
+
+/**
+ * Endpoint de desarrollo: Devuelve el token de reset de contraseña
+ * Útil cuando SMTP no está configurado correctamente
+ */
+export const getPasswordResetToken = asyncHandler(async (req, res) => {
+  if (process.env.NODE_ENV !== 'development') {
+    return res.status(403).json({
+      success: false,
+      message: 'Este endpoint solo está disponible en desarrollo',
+    });
+  }
+
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email es requerido',
+      });
+    }
+
+    const tokenData = await getPasswordResetTokenByEmail(email);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Token de reset obtenido',
+      token: tokenData.token,
+      expiry: tokenData.expiry,
+    });
+  } catch (error) {
+    console.error('Error obteniendo token de reset:', error);
+
+    return res.status(404).json({
+      success: false,
+      message: error.message || 'Error obteniendo token',
+    });
+  }
 });

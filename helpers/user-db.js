@@ -439,3 +439,66 @@ export const updateUserProfileData = async (userId, updateData) => {
     throw error;
   }
 };
+
+/**
+ * Helper para obtener el token de verificación de email (solo para desarrollo)
+ * @param {string} email - Email del usuario
+ * @returns {Promise<Object|null>} Token y expiración
+ */
+export const getVerificationTokenByEmail = async (email) => {
+  try {
+    const user = await User.findOne({
+      where: { Email: email.toLowerCase() },
+      include: [{ model: UserEmail, as: 'UserEmail' }],
+    });
+
+    if (!user) {
+      throw new Error('Usuario no encontrado');
+    }
+
+    const userEmail = user.UserEmail;
+    if (!userEmail || !userEmail.EmailVerificationToken) {
+      throw new Error('No hay token de verificación para este usuario');
+    }
+
+    return {
+      token: userEmail.EmailVerificationToken,
+      expiry: userEmail.EmailVerificationTokenExpiry,
+      verified: userEmail.EmailVerified,
+    };
+  } catch (error) {
+    console.error('Error obteniendo token:', error);
+    throw error;
+  }
+};
+
+/**
+ * Helper para obtener el token de reset de contraseña (solo para desarrollo)
+ * @param {string} email - Email del usuario
+ * @returns {Promise<Object|null>} Token y expiración
+ */
+export const getPasswordResetTokenByEmail = async (email) => {
+  try {
+    const user = await User.findOne({
+      where: { Email: email.toLowerCase() },
+      include: [{ model: UserPasswordReset, as: 'UserPasswordReset' }],
+    });
+
+    if (!user) {
+      throw new Error('Usuario no encontrado');
+    }
+
+    const userPasswordReset = user.UserPasswordReset;
+    if (!userPasswordReset || !userPasswordReset.PasswordResetToken) {
+      throw new Error('No hay token de reset para este usuario');
+    }
+
+    return {
+      token: userPasswordReset.PasswordResetToken,
+      expiry: userPasswordReset.PasswordResetTokenExpiry,
+    };
+  } catch (error) {
+    console.error('Error obteniendo token de reset:', error);
+    throw error;
+  }
+};

@@ -308,4 +308,68 @@ router.put(
   authController.changePassword
 );
 
+/**
+ * @swagger
+ * /api/v1/auth/dev/get-verification-token:
+ *   post:
+ *     tags: [Development]
+ *     summary: Obtener token de verificación (Solo Desarrollo)
+ *     description: Devuelve el token de verificación para testing cuando SMTP no funciona
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 description: Email del usuario registrado
+ *     responses:
+ *       200:
+ *         description: Token obtenido exitosamente
+ *       404:
+ *         description: Usuario no encontrado
+ *       403:
+ *         description: Solo disponible en modo desarrollo
+ */
+router.post(
+  '/dev/get-verification-token',
+  authController.getVerificationToken
+);
+
+/**
+ * @swagger
+ * /api/v1/auth/dev/get-password-reset-token:
+ *   post:
+ *     tags: [Development]
+ *     summary: Obtener token de reset de contraseña (Solo Desarrollo)
+ *     description: Devuelve el token de reset para testing cuando SMTP no funciona
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 description: Email del usuario
+ *     responses:
+ *       200:
+ *         description: Token obtenido exitosamente
+ *       404:
+ *         description: Usuario no encontrado
+ *       403:
+ *         description: Solo disponible en modo desarrollo
+ */
+router.post(
+  '/dev/get-password-reset-token',
+  authController.getPasswordResetToken
+);
+
 export default router;

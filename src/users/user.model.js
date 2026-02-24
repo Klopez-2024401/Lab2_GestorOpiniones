@@ -225,14 +225,12 @@ export const UserPasswordReset = sequelize.define(
 );
 
 // Definir las relaciones (equivalente a las navigation properties en .NET)
+// NOTA: Solo definir hasOne, no belongsTo para evitar recursión infinita
 User.hasOne(UserProfile, { foreignKey: 'user_id', as: 'UserProfile' });
-UserProfile.belongsTo(User, { foreignKey: 'user_id', as: 'User' });
 
 User.hasOne(UserEmail, { foreignKey: 'user_id', as: 'UserEmail' });
-UserEmail.belongsTo(User, { foreignKey: 'user_id', as: 'User' });
 
 User.hasOne(UserPasswordReset, {
   foreignKey: 'user_id',
   as: 'UserPasswordReset',
 });
-UserPasswordReset.belongsTo(User, { foreignKey: 'user_id', as: 'User' });

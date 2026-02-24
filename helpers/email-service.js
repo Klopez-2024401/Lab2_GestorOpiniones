@@ -5,7 +5,10 @@ import { config } from '../configs/config.js';
 const createTransporter = () => {
   if (!config.smtp.username || !config.smtp.password) {
     console.warn(
-      'SMTP credentials not configured. Email functionality will not work.'
+      '⚠️ SMTP credentials not configured. Email functionality will not work.'
+    );
+    console.warn(
+      '   Para verificar email en desarrollo, usa: POST /api/v1/auth/dev/get-verification-token'
     );
     return null;
   }
@@ -32,7 +35,12 @@ const transporter = createTransporter();
 
 export const sendVerificationEmail = async (email, name, verificationToken) => {
   if (!transporter) {
-    throw new Error('SMTP transporter not configured');
+    console.warn(
+      `⚠️ Email no enviado a ${email}. SMTP no configurado.`
+    );
+    console.log(`📌 Token de verificación: ${verificationToken}`);
+    console.log(`   Usa POST /api/v1/auth/dev/get-verification-token con tu email`);
+    return; // No throw, solo warn
   }
 
   try {
@@ -57,15 +65,22 @@ export const sendVerificationEmail = async (email, name, verificationToken) => {
     };
 
     await transporter.sendMail(mailOptions);
+    console.log(`✅ Email de verificación enviado a ${email}`);
   } catch (error) {
-    console.error('Error sending verification email:', error);
-    throw error;
+    console.error('❌ Error enviando email de verificación:', error.message);
+    console.log(`📌 Token de verificación: ${verificationToken}`);
+    console.log(`   El email no se pudo enviar, pero puedes verificar manualmente`);
+    // No throw - registration should not fail if email fails
   }
 };
 
 export const sendPasswordResetEmail = async (email, name, resetToken) => {
   if (!transporter) {
-    throw new Error('SMTP transporter not configured');
+    console.warn(
+      `⚠️ Email de reset no enviado a ${email}. SMTP no configurado.`
+    );
+    console.log(`📌 Token de reset: ${resetToken}`);
+    return; // No throw
   }
 
   try {
@@ -91,9 +106,11 @@ export const sendPasswordResetEmail = async (email, name, resetToken) => {
     };
 
     await transporter.sendMail(mailOptions);
+    console.log(`✅ Email de reset enviado a ${email}`);
   } catch (error) {
-    console.error('Error sending password reset email:', error);
-    throw error;
+    console.error('❌ Error enviando email de reset:', error.message);
+    console.log(`📌 Token de reset: ${resetToken}`);
+    // No throw - password reset should not fail if email fails
   }
 };
 
