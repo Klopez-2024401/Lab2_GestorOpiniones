@@ -6,7 +6,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { dbConnection } from './db.js';
 import { mongoConnection } from './mongo.js';
-// Ensure models are registered before DB sync
+
 import '../src/users/user.model.js';
 import '../src/auth/role.model.js';
 import { requestLimit } from '../middlewares/request-limit.js';
@@ -45,7 +45,6 @@ const routes = (app) => {
       service: 'OpinionesKinal Authentication Service',
     });
   });
-  // 404 handler (standardized)
   app.use(notFound);
 };
 
@@ -57,7 +56,6 @@ export const initServer = async () => {
   try {
     await mongoConnection();
     await dbConnection();
-    // Seed essential data (roles)
     const { seedRoles } = await import('../helpers/role-seed.js');
     await seedRoles();
     middlewares(app);

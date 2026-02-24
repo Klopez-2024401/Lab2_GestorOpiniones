@@ -95,8 +95,6 @@ export const UserRole = sequelize.define(
   }
 );
 
-// Associations
-// NOTA: Solo hasMany, no belongsTo para evitar recursión infinita
 User.hasMany(UserRole, { foreignKey: 'user_id', as: 'UserRoles' });
 
 Role.hasMany(UserRole, { foreignKey: 'role_id', as: 'UserRoles' });
